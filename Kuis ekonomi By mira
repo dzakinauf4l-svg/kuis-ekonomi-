@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kuis Ekonomi Kelas 11</title>
+<style>
+  :root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --accent:#1f6feb;
+    --success:#2da44e;
+    --danger:#d73a49;
+    --muted:#6b7280;
+    --shadow: 0 6px 18px rgba(27,31,35,0.08);
+    --radius:12px;
+  }
+  html,body{height:100%; margin:0; font-family:Inter, "Segoe UI", Roboto, Arial; background:var(--bg); color:#0f1724}
+  .wrap{
+    max-width:760px; margin:28px auto; padding:20px;
+  }
+  .card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px;
+  }
+  header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  header img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+  h1{font-size:20px;margin:0;color:var(--accent)}
+  p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
+  #question{font-size:18px;margin:12px 0 18px}
+  .options{display:grid;gap:10px}
+  .opt{
+    border:1px solid #e6e9ef;padding:12px;border-radius:10px;background:white;cursor:pointer;
+    display:flex;align-items:center;gap:12px;transition:transform .06s, box-shadow .06s;
+  }
+  .opt.disabled{opacity:0.6;pointer-events:none}
+  .opt:hover{transform:translateY(-2px);}
+  .opt .label{width:32px;height:32px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .controls{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px;flex-wrap:wrap}
+  .btn{background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:0;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid #dbeafe}
+  .btn[disabled]{opacity:0.6;pointer-events:none}
+  #feedback{margin-top:10px;font-weight:600}
+  .progresswrap{display:flex;gap:12px;align-items:center}
+  .progressbar{width:220px;height:10px;background:#eef2ff;border-radius:999px;overflow:hidden}
+  .progressbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#4c8df5);width:0%}
+  #resultBox{text-align:center;padding:18px}
+  .bigscore{font-size:36px;font-weight:800;margin:6px 0}
+  .small{color:var(--muted);font-size:14px;margin:0}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+  @media (max-width:520px){
+    .progressbar{width:140px}
+  }
+  /* Correct / wrong styles */
+  .opt.correct{border-color:var(--success);box-shadow:0 6px 18px rgba(45,164,78,0.07);background:linear-gradient(180deg,#f0fff4,#ffffff)}
+  .opt.wrong{border-color:var(--danger);box-shadow:0 6px 18px rgba(215,58,73,0.06);background:linear-gradient(180deg,#fff4f4,#ffffff)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="appCard">
+    <header>
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect rx='14' width='120' height='120' fill='%231f6feb'/><text x='50%' y='54%' font-size='56' text-anchor='middle' fill='white' font-family='Arial' dy='18'>E</text></svg>" alt="icon">
+      <div>
+        <h1>Kuis Ekonomi — Kelas 11 (Ganjil)</h1>
+        <p class="lead">20 soal; cek pemahaman permintaan, penawaran, kebijakan ekonomi & indikator makro.</p>
+      </div>
+    </header>
+
+    <main id="main">
+      <div id="meta" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <div id="progressText">Soal 1 / 20</div>
+          <div class="small" id="bestScoreDisplay">Best: -</div>
+        </div>
+        <div class="progresswrap">
+          <div class="progressbar" aria-hidden="true"><i id="progressBar"></i></div>
+        </div>
+      </div>
+
+      <article style="margin-top:14px">
+        <div id="question">—</div>
+        <div class="options" id="options">
+          <!-- buttons created dynamically -->
+        </div>
+        <div id="feedback" aria-live="polite"></div>
+
+        <div class="controls">
+          <div>
+            <button class="btn ghost" id="btnRestart">Ulangi</button>
+            <button class="btn ghost" id="btnShare">Bagikan</button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn ghost" id="btnPrev">Sebelumnya</button>
+            <button class="btn" id="btnNext">Berikutnya</button>
+            <button class="btn" id="btnFinish" style="display:none">Selesai</button>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <section id="result" style="display:none">
+      <div id="resultBox">
+        <p class="small">Kuis selesai</p>
+        <p class="bigscore" id="finalScore">0 / 20</p>
+        <p class="small" id="finalMessage">—</p>
+        <div style="margin-top:14px">
+          <button class="btn" id="btnRestart2">Coba Lagi</button>
+          <button class="btn ghost" id="btnHome">Kembali</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    Aplikasi kuis sederhana — simpan file ini sebagai <code>quiz.html</code>. Untuk jadi .apk: lihat instruksi di bawah.
+  </footer>
+</div>
+
+<script>
+/* =========================
+   DATA: soal + opsi + kunci
+   ========================= */
+const DATA = [
+  {q:"Apa yang dimaksud dengan permintaan?", opts:[
+    "Jumlah barang yang tersedia di pasar",
+    "Keinginan dan kemampuan membeli barang pada berbagai tingkat harga",
+    "Barang yang ditawarkan penjual",
+    "Harga barang di pasar"
+  ], a:1},
+  {q:"Hukum permintaan menyatakan bahwa bila harga suatu barang naik, maka jumlah barang yang diminta ceteris paribus akan…", opts:[
+    "Meningkat","Tetap","Menurun","Menjadi nol"
+  ], a:2},
+  {q:"Apa yang dimaksud dengan penawaran?", opts:[
+    "Keinginan membeli barang pada harga tertentu",
+    "Jumlah barang yang dapat dijual oleh produsen pada berbagai tingkat harga",
+    "Permintaan dikurangi stok",
+    "Harga pasar rata-rata"
+  ], a:1},
+  {q:"Hukum penawaran menyatakan bahwa bila harga meningkat maka…", opts:[
+    "Jumlah penawaran menurun",
+    "Jumlah penawaran naik",
+    "Jumlah permintaan naik",
+    "Harga tidak berubah"
+  ], a:1},
+  {q:"Faktor yang mempengaruhi permintaan tidak termasuk:", opts:[
+    "Harga barang terkait",
+    "Pendapatan konsumen",
+    "Selera/ preferensi",
+    "Biaya produksi"
+  ], a:3},
+  {q:"Faktor yang mempengaruhi penawaran termasuk:", opts:[
+    "Pendapatan konsumen",
+    "Biaya produksi",
+    "Selera",
+    "Tingkat suku bunga"
+  ], a:1},
+  {q:"Keseimbangan pasar terjadi ketika…", opts:[
+    "Penawaran > Permintaan",
+    "Permintaan > Penawaran",
+    "Jumlah yang ditawarkan = Jumlah yang diminta",
+    "Harga = nol"
+  ], a:2},
+  {q:"Jika pemerintah menetapkan harga maksimum di bawah harga keseimbangan, maka kemungkinan akan terjadi…", opts:[
+    "Surplus",
+    "Kelangkaan (shortage)",
+    "Keseimbangan baru yang stabil",
+    "Permintaan hilang"
+  ], a:1},
+  {q:"Elastisitas harga permintaan mengukur…", opts:[
+    "Sensitivitas jumlah yang diminta terhadap perubahan harga",
+    "Sensitivitas penawaran terhadap teknologi",
+    "Perubahan pendapatan terhadap harga",
+    "Kecepatan penyesuaian pasar"
+  ], a:0},
+  {q:"Jika suatu barang memiliki banyak pengganti (substitutes), elastisitas harga permintaannya cenderung…", opts:[
+    "Inelastis","Elastis","Nol","Negatif tak terhingga"
+  ], a:1},
+  {q:"Pasar monopoli ditandai oleh…", opts:[
+    "Banyak penjual, barang homogen",
+    "Satu penjual, pengendalian besar terhadap harga",
+    "Barang berbeda, banyak penjual",
+    "Harga ditentukan oleh pemerintah"
+  ], a:1},
+  {q:"Pasar persaingan sempurna (perfect competition) ditandai oleh…", opts:[
+    "Satu penjual dominan",
+    "Banyak pembeli dan penjual, barang homogen",
+    "Hambatan masuk tinggi",
+    "Harga dikontrol pemerintah"
+  ], a:1},
+  {q:"Biaya peluang (opportunity cost) adalah…", opts:[
+    "Biaya produksi total",
+    "Nilai alternatif terbaik yang dikorbankan ketika memilih suatu tindakan",
+    "Harga jual dikurangi biaya variabel",
+    "Selisih pendapatan–pengeluaran"
+  ], a:1},
+  {q:"Produk domestik bruto (PDB) mengukur…", opts:[
+    "Jumlah ekspor suatu negara",
+    "Total nilai barang dan jasa akhir yang dihasilkan di dalam negeri selama periode tertentu",
+    "Jumlah pendapatan per kapita",
+    "Nilai saham di bursa"
+  ], a:1},
+  {q:"Inflasi adalah kondisi ketika…", opts:[
+    "Harga umum barang dan jasa menurun terus",
+    "Harga umum barang dan jasa meningkat secara terus-menerus",
+    "Produksi turun drastis",
+    "Kurs mata uang stabil"
+  ], a:1},
+  {q:"Salah satu tujuan kebijakan fiskal adalah…", opts:[
+    "Mengatur suku bunga bank sentral",
+    "Mengendalikan jumlah uang beredar melalui operasi pasar terbuka",
+    "Mengatur belanja dan pajak pemerintah untuk stabilisasi ekonomi",
+    "Menetapkan standar mutu produk"
+  ], a:2},
+  {q:"Instrumen kebijakan moneter meliputi…", opts:[
+    "Perubahan tarif bea masuk",
+    "Operasi pasar terbuka, suku bunga, cadangan wajib",
+    "Pengelolaan anggaran belanja daerah",
+    "Subsidi pertanian"
+  ], a:1},
+  {q:"Pertumbuhan ekonomi yang berkelanjutan idealnya ditandai oleh…", opts:[
+    "Konsumsi tinggi tetapi investasi nol",
+    "Peningkatan output riil secara terus-menerus dan distribusi kesejahteraan",
+    "Inflasi ekstrim tanpa pertumbuhan output",
+    "Penurunan tenaga kerja"
+  ], a:1},
+  {q:"Perbedaan antara neraca perdagangan surplus dan defisit: surplus berarti…", opts:[
+    "Nilai impor > nilai ekspor",
+    "Nilai ekspor > nilai impor",
+    "Neraca selalu seimbang",
+    "Ekspor = 0"
+  ], a:1},
+  {q:"Subsidi pemerintah kepada produsen biasanya bertujuan untuk…", opts:[
+    "Menaikkan harga jual agar produsen rugi",
+    "Menurunkan biaya produksi sehingga harga turun atau produksi meningkat",
+    "Mencegah persaingan",
+    "Mengurangi jumlah produksi"
+  ], a:1}
+];
+
+/* =========================
+   Aplikasi: state + util
+   ========================= */
+let state = {
+  index: 0,         // current question index (0-based)
+  score: 0,
+  answered: false,  // whether current question has been answered
+  total: DATA.length
+};
+
+const el = id => document.getElementById(id);
+
+/* create option elements */
+function createOptionEl(i, text){
+  const div = document.createElement('div');
+  div.className = 'opt';
+  div.setAttribute('data-idx', i);
+  div.innerHTML = `<div class="label">${String.fromCharCode(65+i)}</div><div style="flex:1">${text}</div>`;
+  return div;
+}
+
+/* render current question */
+function renderQuestion(){
+  const d = DATA[state.index];
+  el('question').textContent = d.q;
+  el('feedback').textContent = '';
+  const optsWrap = el('options');
+  optsWrap.innerHTML = '';
+  d.opts.forEach((t,i)=> optsWrap.appendChild(createOptionEl(i,t)));
+
+  // attach click handlers
+  Array.from(optsWrap.children).forEach(opt=>{
+    opt.addEventListener('click', onOptionClick);
+  });
+
+  // progress
+  el('progressText').textContent = `Soal ${state.index+1} / ${state.total}`;
+  const pct = Math.round(((state.index) / (state.total)) * 100);
+  el('progressBar').style.width = pct + '%';
+
+  // Next / Finish button visibility
+  el('btnPrev').disabled = (state.index === 0);
+  if(state.index === state.total - 1){
+    el('btnNext').style.display = 'none';
+    el('btnFinish').style.display = 'inline-block';
+  } else {
+    el('btnNext').style.display = 'inline-block';
+    el('btnFinish').style.display = 'none';
+  }
+
+  // re-enable options
+  state.answered = false;
+  Array.from(optsWrap.children).forEach(o => { o.classList.remove('disabled','correct','wrong'); o.style.pointerEvents = 'auto'; });
+}
+
+/* handle option click */
+function onOptionClick(e){
+  if(state.answered) return;
+  const chosen = Number(this.dataset.idx);
+  const correct = DATA[state.index].a;
+  state.answered = true;
+  // disable all options
+  Array.from(el('options').children).forEach(o => o.classList.add('disabled'));
+
+  if(chosen === correct){
+    // correct
+    this.classList.add('correct');
+    el('feedback').textContent = 'Benar! +1';
+    state.score += 1;
+  } else {
+    // wrong
+    this.classList.add('wrong');
+    // highlight correct
+    const opts = Array.from(el('options').children);
+    const correctEl = opts.find(o => Number(o.dataset.idx) === correct);
+    if (correctEl) correctEl.classList.add('correct');
+    el('feedback').textContent = 'Salah. Jawaban benar ditandai hijau.';
+  }
+}
+
+/* navigation */
+function gotoNext(){
+  if(!state.answered){
+    // allow skipping without answer? we can warn
+    if(!confirm('Kamu belum menjawab soal ini. Lanjutkan tanpa menjawab?')) return;
+  }
+  if(state.index < state.total - 1){
+    state.index++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+function gotoPrev(){
+  if(state.index > 0){
+    state.index--;
+    renderQuestion();
+  }
+}
+
+/* show result */
+function showResult(){
+  el('main').style.display = 'none';
+  el('result').style.display = 'block';
+  el('finalScore').textContent = `${state.score} / ${state.total}`;
+  const pct = Math.round((state.score / state.total) * 100);
+  let msg = '';
+  if(pct >= 85) msg = 'Hebat — kamu sangat paham materi!';
+  else if(pct >= 65) msg = 'Bagus — ada beberapa yang perlu dipelajari lagi.';
+  else msg = 'Belajar lagi ya — ulangi kuis atau lihat penjelasan materi.';
+  el('finalMessage').textContent = `${msg} (Skor ${pct}%)`;
+
+  // save best
+  try {
+    const prev = Number(localStorage.getItem('kuisEkonomi_best') || 0);
+    if(state.score > prev){
+      localStorage.setItem('kuisEkonomi_best', state.score);
+      el('bestScoreDisplay').textContent = `Best: ${state.score} / ${state.total} (baru)`;
+    } else {
+      el('bestScoreDisplay').textContent = `Best: ${prev>0? prev + ' / ' + state.total : '-'}`;
+    }
+  } catch(e){}
+}
+
+/* restart */
+function restart(fullReset=true){
+  if(fullReset){
+    state.index = 0; state.score = 0;
+    el('result').style.display = 'none';
+    el('main').style.display = 'block';
+    renderQuestion();
+  } else {
+    // just go home
+    el('result').style.display = 'none';
+    el('main').style.display = 'block';
+  }
+}
+
+/* init handlers */
+document.addEventListener('DOMContentLoaded', function(){
+  // attach button handlers
+  el('btnNext').addEventListener('click', gotoNext);
+  el('btnPrev').addEventListener('click', gotoPrev);
+  el('btnFinish').addEventListener('click', showResult);
+  el('btnRestart').addEventListener('click', ()=>{ if(confirm('Mulai ulang kuis?')) restart(true); });
+  el('btnRestart2').addEventListener('click', ()=> restart(true));
+  el('btnHome').addEventListener('click', ()=> restart(false));
+  el('btnShare').addEventListener('click', ()=> {
+    // share URL or instruct to copy
+    if(navigator.share){
+      navigator.share({title:'Kuis Ekonomi Kelas 11', text:'Coba kuis Ekonomi Kelas 11 ini!', url:location.href});
+    } else {
+      prompt('Salin link ini untuk dibagikan:', location.href);
+    }
+  });
+
+  // initial best score display
+  try {
+    const prev = localStorage.getItem('kuisEkonomi_best');
+    el('bestScoreDisplay').textContent = prev ? `Best: ${prev} / ${DATA.length}` : 'Best: -';
+  } catch(e){}
+
+  renderQuestion();
+});
+</script>
+</body>
+</html>
